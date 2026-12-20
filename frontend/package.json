@@ -48,7 +48,8 @@
     "@intlify/core-base": "^11.4.14",
     "@intlify/shared": "^11.4.14",
     "glob": "^14.0.6",
-    "js-beautify": "^2.0.3"
+    "js-beautify": "^2.0.3",
+    "tar": "^8.1.10"
   },
   "allowScripts": {
     "esbuild@0.25.12": true,
