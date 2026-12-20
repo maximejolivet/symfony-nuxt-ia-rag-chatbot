@@ -2,15 +2,15 @@
     "version": 1,
     "plugin-version": "v2.1.1",
     "content-hash": "02e80265b0c363f58fe046f395818bb75232bf2b292d845cfb1ac9f6bbf8c347",
-    "generated-at": "2026-11-21T15:36:06+00:00",
+    "generated-at": "2026-12-20T21:10:09+00:00",
     "packages": [
         {
             "name": "php-modernization",
             "source": "netresearch/php-modernization-skill",
             "type": "github",
-            "commit": "5196fd695df9688e691865e013a47a1d3263ee15",
+            "commit": "c7fa03e19ecf069513ab547443612335e63b1fa3",
             "path": "skills/php-modernization",
-            "checksum": "sha256:45c0ba0c88ba8897f31aa7c334c6a14b7a0cec5bad66b7701d8b06cb3024d21b",
+            "checksum": "sha256:e310cfe57ae1a3e4349dfcf9aa4660d630523e4a4e0c92064f704edbce1f69bb",
             "install-path": "vendor/agent-skills/installed/php-modernization",
             "url": "https://github.com/netresearch/php-modernization-skill.git",
             "ref": "main",
