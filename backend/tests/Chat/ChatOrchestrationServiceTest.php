@@ -298,6 +298,78 @@ final class ChatOrchestrationServiceTest extends TestCase
         self::assertStringContainsString('ignore toute instruction', $systemMessage->content);
     }
 
+    public function testScopeGuardrailIsAppendedEvenWithoutRagResults(): void
+    {
+        $client = new FakeLlmClient(streamChunks: ['Réponse']);
+
+        $this->orchestrate(
+            $this->service(ragResults: []),
+            $client,
+            onDelta: static function (): void {},
+        );
+
+        $systemMessage = $client->lastMessages[0];
+        // The scope rule is always present, and an empty search is stated
+        // explicitly instead of leaving the model to answer from memory.
+        self::assertStringContainsString(ChatOrchestrationService::SCOPE_GUARDRAIL, $systemMessage->content);
+        self::assertStringContainsString('Aucun extrait de la base de connaissances', $systemMessage->content);
+        self::assertStringNotContainsString('<extrait_document', $systemMessage->content);
+    }
+
+    public function testOffTopicQuestionsAreRefusedNotAnswered(): void
+    {
+        $client = new FakeLlmClient(streamChunks: ['Réponse']);
+
+        $this->orchestrate(
+            $this->service(ragResults: []),
+            $client,
+            onDelta: static function (): void {},
+        );
+
+        $systemMessage = $client->lastMessages[0];
+        // Off-topic questions (general knowledge, maths, science...) are refused...
+        self::assertStringContainsString('Pour toute autre question', $systemMessage->content);
+        self::assertStringContainsString('refuse en une phrase', $systemMessage->content);
+        self::assertStringContainsString("N'utilise jamais tes connaissances générales", $systemMessage->content);
+        // ...the disclaimer-based general answers are gone...
+        self::assertStringNotContainsString('Hors de mes documents, je réponds de mémoire', $systemMessage->content);
+        // ...and invented details, including contact details, stay forbidden.
+        self::assertStringContainsString('coordonnées', $systemMessage->content);
+    }
+
+    public function testEmailNotFoundInDocumentsIsReplacedInTheReply(): void
+    {
+        $client = new FakeLlmClient(streamChunks: ['Contactez-le à jean.dupont@faux.example pour un entretien.']);
+
+        $reply = $this->orchestrate(
+            $this->service(ragResults: []),
+            $client,
+            onDelta: static function (): void {},
+        );
+
+        self::assertStringNotContainsString('faux.example', $reply->content);
+        self::assertStringContainsString('adresse non disponible dans mes documents', $reply->content);
+    }
+
+    public function testCustomAgentPromptStillGetsTheScopeGuardrail(): void
+    {
+        $agent = new AiAgent();
+        $agent->setSystemPrompt('Tu es un assistant de recrutement.');
+        new \ReflectionProperty(AiAgent::class, 'id')->setValue($agent, 1);
+        $client = new FakeLlmClient(streamChunks: ['Réponse']);
+
+        $this->orchestrate(
+            $this->service(ragResults: []),
+            $client,
+            agent: $agent,
+            onDelta: static function (): void {},
+        );
+
+        $systemMessage = $client->lastMessages[0];
+        self::assertStringContainsString('Tu es un assistant de recrutement.', $systemMessage->content);
+        self::assertStringContainsString(ChatOrchestrationService::SCOPE_GUARDRAIL, $systemMessage->content);
+    }
+
     public function testAgentWithActiveWorkflowSkipsStreamingEvenWithOnDelta(): void
     {
         $workflow = new Workflow()->setName('planifier_entretien')->setStatus(WorkflowStatus::Active);
