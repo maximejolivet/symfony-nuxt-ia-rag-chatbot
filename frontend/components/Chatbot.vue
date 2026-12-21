@@ -334,6 +334,11 @@
               />
             </svg>
           </button>
+          <a
+            href="https://www.maxime.bzh/fr/mentions-legales"
+            class="ml-auto text-xs underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >{{ $t('footer.legal') }}</a
+          >
         </div>
       </aside>
 
