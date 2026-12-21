@@ -336,7 +336,13 @@ export const useChatbot = ({ apiUrl = '/api/chat', onMessage }: UseChatbotProps 
     } catch (error) {
       // Conversation may have been deleted server-side (admin cleanup) --
       // drop the stale id and let the next message start a fresh one.
-      console.error('Impossible de restaurer la conversation précédente:', error);
+      // A 404 is that expected case, so only log other failures.
+      const status =
+        (error as { statusCode?: number; response?: { status?: number } })?.statusCode ??
+        (error as { response?: { status?: number } })?.response?.status;
+      if (status !== 404) {
+        console.error('Impossible de restaurer la conversation précédente:', error);
+      }
       localStorage.removeItem(CONVERSATION_ID_STORAGE_KEY);
     } finally {
       isRestoringHistory.value = false;
@@ -559,14 +565,14 @@ export const useChatbot = ({ apiUrl = '/api/chat', onMessage }: UseChatbotProps 
 
       console.error("Erreur lors de l'envoi du message:", error);
       const code = (error as { code?: unknown } | null)?.code;
+      const knownErrors: Record<string, string> = {
+        empty_response: t('errors.emptyReply'),
+        rate_limited: t('errors.rateLimited'),
+        model_unavailable: t('errors.modelUnavailable'),
+      };
       state.value.error =
-        'empty_response' === code
-          ? t('errors.emptyReply')
-          : 'rate_limited' === code
-            ? t('errors.rateLimited')
-            : isOnline.value
-              ? t('errors.sendFailed')
-              : t('errors.offline');
+        (typeof code === 'string' && knownErrors[code]) ||
+        (isOnline.value ? t('errors.sendFailed') : t('errors.offline'));
     } finally {
       activeRequest = null;
       activeToolCall.value = null;

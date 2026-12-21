@@ -280,6 +280,25 @@ describe('useChatbot: sendMessage happy path', () => {
     wrapper.unmount();
   });
 
+  it('shows a clear message when the configured model is gone (error frame code model_unavailable)', async () => {
+    stubStreamFetch([
+      sseFrame({
+        type: 'error',
+        content: 'The configured AI model is unavailable from its provider.',
+        code: 'model_unavailable',
+      }),
+    ]);
+
+    const [chatbot, wrapper] = await withSetup(() => useChatbot());
+    await chatbot.sendMessage('Salut');
+
+    expect(chatbot.error.value).toBe(
+      "Le modèle d'IA n'est plus disponible chez son fournisseur. Le chatbot est en cours de mise à jour, merci de réessayer plus tard.",
+    );
+    expect(chatbot.error.value).not.toContain('HTTP');
+    wrapper.unmount();
+  });
+
   it('asks to wait when the provider is rate-limited (error frame code rate_limited)', async () => {
     stubStreamFetch([
       sseFrame({

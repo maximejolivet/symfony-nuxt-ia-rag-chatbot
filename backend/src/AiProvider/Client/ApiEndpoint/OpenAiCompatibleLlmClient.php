@@ -5,6 +5,7 @@ namespace App\AiProvider\Client\ApiEndpoint;
 use App\AiProvider\Client\ChatMessage;
 use App\AiProvider\Client\CompletionResult;
 use App\AiProvider\Client\LlmClientInterface;
+use App\AiProvider\Client\LlmModelUnavailableException;
 use App\AiProvider\Client\LlmRateLimitedException;
 use App\AiProvider\Client\TokenEstimator;
 use App\AiProvider\Client\ToolCall;
@@ -169,12 +170,17 @@ final readonly class OpenAiCompatibleLlmClient implements LlmClientInterface
     }
 
     /**
-     * Upstream 429 becomes LlmRateLimitedException; any other HTTP error is
-     * rethrown untouched so existing handling keeps working.
+     * Upstream 429 becomes LlmRateLimitedException, 404 becomes
+     * LlmModelUnavailableException; any other HTTP error is rethrown untouched
+     * so existing handling keeps working.
      */
     private function translateUpstreamError(HttpExceptionInterface $e): \Throwable
     {
-        return 429 === $e->getResponse()->getStatusCode() ? new LlmRateLimitedException($e) : $e;
+        return match ($e->getResponse()->getStatusCode()) {
+            429 => new LlmRateLimitedException($e),
+            404 => new LlmModelUnavailableException($e),
+            default => $e,
+        };
     }
 
     public function checkStatus(): array

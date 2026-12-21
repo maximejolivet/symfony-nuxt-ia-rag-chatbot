@@ -8,9 +8,14 @@ disponibilité (voir §Pourquoi un journal, pas un instantané).
 
 ## Recommandation actuelle
 
-**`liquid/lfm-2.5-2.6b:free`** reste le modèle actif (`openrouter-chat-recruteurs`,
-voir `/admin/ai-provider-configs`). C'est le seul testé à ce jour qui remplit les
-deux conditions non négociables de cette app :
+> **Alerte 2026-12-21** : `liquid/lfm-2.5-2.6b:free` a disparu du catalogue OpenRouter
+> (`GET /api/v1/models`). Toute requête vers ce modèle renvoie `HTTP 404` et le flux SSE
+> remonte `HTTP/2 404 returned for "https://openrouter.ai/api/v1/chat/completions"`.
+> Le provider `openrouter-chat-recruteurs` doit être repointé vers un autre modèle
+> (voir §Historique 2026-12-21). Aucun modèle de remplacement n'est encore validé.
+
+**Modèle actif attendu** : aucun validé pour l'instant. Le dernier modèle validé,
+`liquid/lfm-2.5-2.6b:free`, n'est plus disponible. Critères non négociables de cette app :
 
 1. **Disponibilité stable** sur plusieurs jours de test (voir §Historique).
 2. **Tool-calling fiable** pour le workflow `planifier_entretien` (`lister_creneaux_disponibles`
@@ -65,6 +70,27 @@ thinking process: 1. Analyze...", 526 mots), donc visible par l'utilisateur fina
 Disqualifiant tel quel.
 
 ## Historique
+
+### 2026-12-21 -- liquid/lfm-2.5-2.6b:free retiré du catalogue (404 en prod)
+
+Constat : `GET https://openrouter.ai/api/v1/models` (484 modèles, sans clé) ne contient
+plus `liquid/lfm-2.5-2.6b:free` ni `openai/gpt-oss-20b:free`. Les appels vers le modèle
+actif renvoient donc `404` (flux SSE : `HTTP/2 404 returned for ...chat/completions`).
+Aucun test de chat ni de tool-calling n'a été fait ce jour (pas de clé API dans cette
+vérification).
+
+Candidats `:free` avec `tools` dans `supported_parameters` et endpoints listés
+(`GET /api/v1/models/{auteur}/{modèle}/endpoints`, sans clé, statut 0 = en ligne) :
+
+| Modèle | Endpoints | Contexte | Statut |
+|---|---|---|---|
+| `z-ai/glm-5.3:free` | 6 (Relace, Wafer, AkashML, InferenceNet...) | 1 M | **Candidat principal, non testé** (chat, raisonnement caché, tool-calling à vérifier) |
+| `liquid/lfm-3-1.7b:free` | 1 (Liquid) | 262 k | Candidat de la même famille que l'ancien modèle, non testé, un seul endpoint |
+| `nvidia/nemotron-3.5-lightning:free` | 5 | 262 k | **Ne pas utiliser** : raisonnement exposé en `content` (voir 2026-09-10) |
+
+Action à faire en prod (hors code) : repointer `openrouter-chat-recruteurs` vers le
+candidat retenu, puis tester chat + tool-calling (`planifier_entretien`) et vérifier
+`reasoning_tokens` avant de le déclarer actif.
 
 ### 2026-09-10 -- benchmark complet (8 modèles)
 
