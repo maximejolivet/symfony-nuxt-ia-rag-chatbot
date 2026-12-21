@@ -9,7 +9,7 @@
 - un système d'**agents IA** capables d'appeler des **outils** (tool-calling) qui déclenchent des **workflows** métier configurables (appels API, webhooks, transformations de données, conditions, etc.) ;
 - un **backoffice** d'administration (CRUD) pour piloter les providers IA, les documents, les agents, les workflows, etc.
 
-Le backend est bâti en **Symfony 8 / API Platform 4 / PHP 8.4**, organisé en 5 domaines métier. Multi-utilisateur (table `app_user`, rôles `ROLE_ADMIN`/`ROLE_USER`) avec cloisonnement par propriétaire sur `Conversation`/`WorkflowExecution` ; chunking de documents et déclenchement de workflow tournent en tâche de fond (Symfony Messenger). Une limite d'architecture reste assumée (pas de streaming token-par-token combiné au tool-calling) — voir [§12](#12-écarts-connus-limites-et-roadmap).
+Le backend est bâti en **Symfony 8 / API Platform 4 / PHP 8.6**, organisé en 5 domaines métier. Multi-utilisateur (table `app_user`, rôles `ROLE_ADMIN`/`ROLE_USER`) avec cloisonnement par propriétaire sur `Conversation`/`WorkflowExecution` ; chunking de documents et déclenchement de workflow tournent en tâche de fond (Symfony Messenger). Une limite d'architecture reste assumée (pas de streaming token-par-token combiné au tool-calling) — voir [§12](#12-écarts-connus-limites-et-roadmap).
 
 ### 1.1 Les 5 domaines métier
 
@@ -29,7 +29,7 @@ Ordre de dépendance : `ai_providers` ← `vector_connector` ← `knowledge_base
 
 | Composant             | Technologie                                                                                          | Détail                                                                                                                                                                                                                                                                                                                            |
 | --------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Langage / runtime     | **PHP 8.4**                                                                                          | `php:8.4-cli` (image Docker)                                                                                                                                                                                                                                                                                                      |
+| Langage / runtime     | **PHP 8.6**                                                                                          | `php:8.6-cli` (image Docker)                                                                                                                                                                                                                                                                                                      |
 | Framework             | **Symfony 8.1**                                                                                      | `framework-bundle`, `security-bundle`, `twig-bundle`, `console`, `dotenv`, `runtime`, `validator`, `serializer`, `form`, `expression-language`, `property-access`/`property-info`                                                                                                                                                 |
 | Couche API REST       | **API Platform 4.3** (`api-platform/symfony`, `api-platform/doctrine-orm`)                           | Génère des ressources REST/JSON-LD (Hydra) à partir des entités Doctrine, exposées sous `/api`                                                                                                                                                                                                                                    |
 | Documentation API     | **NelmioApiDocBundle 5.11**                                                                          | Miroir OpenAPI 3.0 « pur » (sans Hydra) des ressources API Platform, exposé sous `/doc`                                                                                                                                                                                                                                           |
@@ -681,7 +681,7 @@ Pour ajouter une 14ᵉ ressource : une entité `implements ResourceInterface`, u
 
 ### 11.1 Prérequis
 
-- **Docker** + Docker Compose (méthode recommandée), **ou** PHP 8.4 + Composer + Symfony CLI en local.
+- **Docker** + Docker Compose (méthode recommandée), **ou** PHP 8.6 + Composer + Symfony CLI en local.
 - Un serveur **Ollama** accessible (local ou distant) si `AI_PROVIDER=ollama`, avec les modèles `mxbai-embed-large`, `gpt-oss:20b` (ou équivalents) déjà `pull`és.
 - Accès réseau à **MariaDB 11.4** et **Qdrant**.
 

@@ -25,7 +25,7 @@ Usage notes:
 <description>Use when modernizing PHP code: PHP 8.1-8.5 features, PSR/PHP-FIG/PER-CS compliance, PHPStan/Rector/PHP-CS-Fixer/PHPat tooling, DTOs/enums/readonly/property hooks, type safety. Triggers: PHP modernization, type safety, PHPStan, Rector, PHP-CS-Fixer, enum, DTO, readonly, strict_types, property hooks, PHP 8.4, PHP 8.5.</description>
 <location>/app/vendor/agent-skills/installed/php-modernization</location>
 <source>direct:netresearch/php-modernization-skill</source>
-<pin>main@21d01a98</pin>
+<pin>main@c7fa03e1</pin>
 </skill>
 
 </available_skills>

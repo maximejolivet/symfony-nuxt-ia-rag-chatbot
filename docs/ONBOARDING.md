@@ -6,7 +6,7 @@ Point d'entrée rapide pour un nouveau contributeur. Pour le détail exhaustif, 
 
 | Composant            | Techno                                            | Version                                       |
 | -------------------- | ------------------------------------------------- | --------------------------------------------- |
-| Backend              | Symfony + API Platform                            | Symfony 8.1, API Platform 4.3, PHP 8.4        |
+| Backend              | Symfony + API Platform                            | Symfony 8.1, API Platform 4.3, PHP 8.6        |
 | ORM                  | Doctrine ORM + Migrations                         | 3.6.8                                         |
 | Backoffice `/admin`  | Sylius Resource Bundle + Sylius Grid Bundle       | ^1.14 / ^1.16                                 |
 | Assets admin         | AssetMapper + Stimulus + Tailwind (bundle local)  | —                                             |

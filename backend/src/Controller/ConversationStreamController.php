@@ -54,6 +54,9 @@ final readonly class ConversationStreamController
         $agentId = isset($body['agent_id']) ? (int) $body['agent_id'] : null;
 
         $response = new StreamedResponse(function () use ($data, $userMessage, $agentId): void {
+            // A reasoning model can take longer than PHP's default 30s web limit,
+            // which cut the stream mid-answer. shortcut: fixed 180s, not tied to the provider timeout.
+            set_time_limit(180);
             $this->emit(['type' => 'user_message', 'content' => $userMessage]);
 
             try {

@@ -12,7 +12,7 @@ Backend du chatbot IA, en Symfony. Organisé en 5 domaines métier : `ai_provide
 - Symfony HttpClient pour parler à Ollama / aux endpoints OpenAI-compatibles / à Qdrant
 - smalot/pdfparser (PDF) + ZipArchive (DOCX) pour l'extraction de texte des documents
 - Sylius Resource/Grid Bundle + Symfony Form pour le backoffice (`/admin`), AssetMapper + Tailwind CSS v4 (compilé localement, voir §Asset pipeline) pour le style
-- PHP 8.4
+- PHP 8.5
 
 ## Installation
 
