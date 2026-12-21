@@ -352,7 +352,7 @@ final readonly class ChatOrchestrationService
         $known = mb_strtolower(json_encode($ragResults, JSON_UNESCAPED_UNICODE) ?: '');
         $clean = preg_replace_callback(
             '/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/',
-            static fn (array $m): string => str_contains($known, mb_strtolower($m[0])) ? $m[0] : 'adresse non disponible dans mes documents',
+            static fn(array $m): string => str_contains($known, mb_strtolower($m[0])) ? $m[0] : 'adresse non disponible dans mes documents',
             $reply->content,
         ) ?? $reply->content;
 
@@ -363,6 +363,7 @@ final readonly class ChatOrchestrationService
 
     /**
      * @param array<int, array<string, mixed>> $ragResults
+     *
      * @return array<int, array<string, mixed>>
      */
     private function buildSources(array $ragResults): array
@@ -396,7 +397,7 @@ final readonly class ChatOrchestrationService
             static fn(Workflow $wf): ToolSpec => new ToolSpec(
                 name: self::toolName($wf->getName()),
                 description: $wf->getDescription() ?: $wf->getName(),
-                parameters: $wf->getParametersSchema() ?: ['type' => 'object', 'properties' => []],
+                parameters: [] !== $wf->getParametersSchema() ? $wf->getParametersSchema() : ['type' => 'object', 'properties' => []],
             ),
             $agent->getActiveWorkflows()->toArray(),
         ));
@@ -445,9 +446,9 @@ final readonly class ChatOrchestrationService
 
         // Always state what the documents returned, even nothing: with no block
         // at all the model silently falls back to its general knowledge.
-        $systemPrompt = "{$systemPrompt}\n\n" . ($ragResults
+        $systemPrompt = "{$systemPrompt}\n\n" . ([] !== $ragResults
             ? $this->buildDocumentsBlock($ragResults)
-            : "Aucun extrait de la base de connaissances n'a été trouvé pour cette question. Si elle concerne la personne présentée, dis que l'information n'est pas disponible, sans rien supposer. Sinon, applique la règle de périmètre et refuse en une phrase.");;
+            : "Aucun extrait de la base de connaissances n'a été trouvé pour cette question. Si elle concerne la personne présentée, dis que l'information n'est pas disponible, sans rien supposer. Sinon, applique la règle de périmètre et refuse en une phrase.");
 
         $messages = [new ChatMessage(role: 'system', content: $systemPrompt)];
         array_push($messages, ...array_slice($history, -6));
