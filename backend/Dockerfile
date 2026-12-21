@@ -1,11 +1,10 @@
-FROM php:8.6.1-cli
+FROM php:8.5.12-cli
 
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y \
     default-libmysqlclient-dev \
     libicu-dev \
-    libonig-dev \
     libzip-dev \
     unzip \
     git \
@@ -13,7 +12,9 @@ RUN apt-get update && apt-get install -y \
     python3 \
     python3-venv \
     $PHPIZE_DEPS \
-    && docker-php-ext-install pdo pdo_mysql intl zip mbstring \
+    && docker-php-ext-install pdo pdo_mysql intl zip \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
     && rm -rf /var/lib/apt/lists/*
 
 # uv -- runs the Python scripts bundled with Composer-installed AI agent

@@ -22,7 +22,7 @@ Solution de chatbot administrable : backend Symfony (API Platform) avec RAG (Ret
 
 | Composant          | Techno                 | Version                                       |
 | ------------------ | ---------------------- | --------------------------------------------- |
-| Backend            | Symfony + API Platform | Symfony 8.1, API Platform 4.3, PHP 8.6        |
+| Backend            | Symfony + API Platform | Symfony 8.1, API Platform 4.3, PHP 8.5        |
 | Frontend           | Nuxt / Vue             | Nuxt 4.5, Vue 3.5, TypeScript 7.0, Node.js 24 |
 | Base relationnelle | MariaDB                | 11.4                                          |
 | Base vectorielle   | Qdrant                 | v1.19.0                                       |
