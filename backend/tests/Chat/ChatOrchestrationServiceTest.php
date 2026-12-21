@@ -372,7 +372,7 @@ final class ChatOrchestrationServiceTest extends TestCase
 
     public function testAgentWithActiveWorkflowSkipsStreamingEvenWithOnDelta(): void
     {
-        $workflow = new Workflow()->setName('planifier_entretien')->setStatus(WorkflowStatus::Active);
+        $workflow = new Workflow()->setName('workflow_test')->setStatus(WorkflowStatus::Active);
         $agent = new AiAgent();
         $agent->addWorkflow($workflow);
         // CollectionService::getQdrantCollectionNameForAgent() takes a strict
@@ -408,7 +408,7 @@ final class ChatOrchestrationServiceTest extends TestCase
 
     public function testToolCallInvokesOnToolCallBeforeExecutingTheWorkflow(): void
     {
-        $workflow = new Workflow()->setName('planifier_entretien')->setStatus(WorkflowStatus::Active);
+        $workflow = new Workflow()->setName('workflow_test')->setStatus(WorkflowStatus::Active);
         new \ReflectionProperty(Workflow::class, 'id')->setValue($workflow, 42);
 
         $agent = new AiAgent();
@@ -424,7 +424,7 @@ final class ChatOrchestrationServiceTest extends TestCase
             new ChatMessage(
                 role: 'assistant',
                 content: '',
-                toolCalls: [new ToolCall(id: 'call_1', name: 'planifier_entretien', arguments: ['start_time' => '2026-09-01T10:00:00'])],
+                toolCalls: [new ToolCall(id: 'call_1', name: 'workflow_test', arguments: ['start_time' => '2026-09-01T10:00:00'])],
             ),
             [],
         );
@@ -445,7 +445,7 @@ final class ChatOrchestrationServiceTest extends TestCase
         // comes back from WorkflowExecutionService -- lets a caller (the SSE
         // controller) surface progress before the (silent, buffered) second
         // complete() call that produces the final answer.
-        self::assertSame(['planifier_entretien'], $toolCalls);
+        self::assertSame(['workflow_test'], $toolCalls);
         self::assertSame('Entretien confirmé.', $result->content);
     }
 
@@ -455,7 +455,7 @@ final class ChatOrchestrationServiceTest extends TestCase
      */
     private function agentWithTool(): AiAgent
     {
-        $workflow = new Workflow()->setName('planifier_entretien')->setStatus(WorkflowStatus::Active);
+        $workflow = new Workflow()->setName('workflow_test')->setStatus(WorkflowStatus::Active);
         $agent = new AiAgent();
         $agent->addWorkflow($workflow);
         new \ReflectionProperty(AiAgent::class, 'id')->setValue($agent, 1);
@@ -560,7 +560,7 @@ final class ChatOrchestrationServiceTest extends TestCase
 
     public function testAnEmptyAnswerAfterAToolRanFallsBackInsteadOfFailingSoARetryCannotBookTwice(): void
     {
-        $workflow = new Workflow()->setName('planifier_entretien')->setStatus(WorkflowStatus::Active);
+        $workflow = new Workflow()->setName('workflow_test')->setStatus(WorkflowStatus::Active);
         new \ReflectionProperty(Workflow::class, 'id')->setValue($workflow, 42);
         $agent = new AiAgent();
         $agent->addWorkflow($workflow);
@@ -575,7 +575,7 @@ final class ChatOrchestrationServiceTest extends TestCase
             new ChatMessage(
                 role: 'assistant',
                 content: '',
-                toolCalls: [new ToolCall(id: 'call_1', name: 'planifier_entretien', arguments: ['start_time' => '2026-09-01T10:00:00'])],
+                toolCalls: [new ToolCall(id: 'call_1', name: 'workflow_test', arguments: ['start_time' => '2026-09-01T10:00:00'])],
             ),
             [],
         );
