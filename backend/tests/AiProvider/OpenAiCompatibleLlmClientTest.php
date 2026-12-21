@@ -6,6 +6,7 @@ namespace App\Tests\AiProvider;
 
 use App\AiProvider\Client\ApiEndpoint\OpenAiCompatibleLlmClient;
 use App\AiProvider\Client\ChatMessage;
+use App\AiProvider\Client\LlmModelUnavailableException;
 use App\AiProvider\Client\LlmRateLimitedException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -28,6 +29,16 @@ final class OpenAiCompatibleLlmClientTest extends TestCase
         $this->expectException(LlmRateLimitedException::class);
         foreach ($client->stream([new ChatMessage(role: 'user', content: 'Salut')]) as $_) {
             // Drain the stream: the 429 surfaces on the first chunk.
+        }
+    }
+
+    public function testStreamTranslatesUpstream404IntoModelUnavailableException(): void
+    {
+        $client = $this->clientReplying(404, '{"error":"model not found"}');
+
+        $this->expectException(LlmModelUnavailableException::class);
+        foreach ($client->stream([new ChatMessage(role: 'user', content: 'Salut')]) as $_) {
+            // Drain the stream: the 404 surfaces on the first chunk.
         }
     }
 

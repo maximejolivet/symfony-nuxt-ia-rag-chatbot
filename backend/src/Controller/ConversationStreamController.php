@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Chat\ChatService;
+use App\AiProvider\Client\LlmModelUnavailableException;
 use App\AiProvider\Client\LlmRateLimitedException;
 use App\Chat\EmptyLlmResponseException;
 use App\Chat\MessageSerializer;
@@ -75,6 +76,7 @@ final readonly class ConversationStreamController
                 $code = match (true) {
                     $e instanceof EmptyLlmResponseException => 'empty_response',
                     $e instanceof LlmRateLimitedException => 'rate_limited',
+                    $e instanceof LlmModelUnavailableException => 'model_unavailable',
                     default => null,
                 };
                 $this->emit([
