@@ -667,8 +667,6 @@
                   :plain="variant === 'page'"
                   :is-grouped="item.isGrouped"
                   :is-speaking="speakingId === item.message.id"
-                  :awaiting-identity="awaitingIdentity"
-                  :awaiting-email="awaitingEmail"
                   :is-last="item.message.id === messages[messages.length - 1]?.id"
                   :is-streaming="
                     isLoading &&
@@ -678,9 +676,6 @@
                   @speak="speak"
                   @feedback="setFeedback"
                   @regenerate="regenerateLastReply"
-                  @identity="onSubmitIdentity"
-                  @email="onSubmitEmail"
-                  @select-slot="onSelectSlot"
                 />
               </template>
             </template>
@@ -1018,7 +1013,7 @@
                     @keydown="onInputKeydown"
                     rows="1"
                     :placeholder="placeholder"
-                    :disabled="isLoading || awaitingIdentity || awaitingEmail"
+                    :disabled="isLoading"
                     class="max-h-[120px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent px-1 py-3.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-0 disabled:cursor-not-allowed disabled:opacity-50"
                   ></textarea>
                   <button
@@ -1047,7 +1042,7 @@
                 </div>
                 <button
                   type="submit"
-                  :disabled="isLoading || awaitingIdentity || awaitingEmail || !inputValue.trim()"
+                  :disabled="isLoading || !inputValue.trim()"
                   :aria-label="$t('chatbot.send')"
                   class="-ml-3 z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-foreground/10 transition-colors hover:bg-accent hover:text-primary-foreground focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-card disabled:text-muted-foreground disabled:shadow-none disabled:ring-1 disabled:ring-inset disabled:ring-border"
                 >
@@ -1097,12 +1092,12 @@
                   @keydown="onInputKeydown"
                   rows="1"
                   :placeholder="placeholder"
-                  :disabled="isLoading || awaitingIdentity || awaitingEmail"
+                  :disabled="isLoading"
                   class="max-h-[120px] min-h-11 min-w-0 flex-1 resize-none overflow-y-auto rounded-3xl border border-border bg-background px-4 py-2 text-base text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-accent-ink disabled:cursor-not-allowed disabled:opacity-50"
                 ></textarea>
                 <button
                   type="submit"
-                  :disabled="isLoading || awaitingIdentity || awaitingEmail || !inputValue.trim()"
+                  :disabled="isLoading || !inputValue.trim()"
                   :aria-label="$t('chatbot.send')"
                   class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground transition-colors hover:bg-accent hover:text-primary-foreground focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:bg-transparent disabled:text-muted-foreground disabled:shadow-none disabled:ring-1 disabled:ring-inset disabled:ring-border"
                 >
@@ -1166,7 +1161,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ChatbotProps, InterviewBookingSubmission } from '../types/index';
+import type { ChatbotProps } from '../types/index';
 
 // title/placeholder defaults stay plain French literals, not $t() calls --
 // withDefaults() is hoisted to module scope at compile time, so it can't
@@ -1565,90 +1560,6 @@ const onClearMessages = () => {
   stopSpeaking();
   clearMessages();
 };
-
-// Builds the same natural-language sentence the visitor would have typed
-// themselves -- no backend change needed, the model's own tool-calling
-// (objet/attendee_name/attendee_email/start_time args on planifier_entretien
-// -- there is no separate identity-capture workflow) parses it exactly like
-// free text. telephone is only appended for "telephone" -- the card
-// requires it in that case, and hides (doesn't require) it for "visio".
-const buildBookingMessage = ({
-  firstName,
-  lastName,
-  email,
-  objet,
-  date,
-  modalite,
-  telephone,
-}: InterviewBookingSubmission): string => {
-  let message = t('chatbot.identityMessage', { firstName, lastName, email, date });
-  message +=
-    ' ' +
-    t(
-      'telephone' === modalite
-        ? 'chatbot.identityMessageTelephone'
-        : 'chatbot.identityMessageVisio',
-    );
-  message += ' ' + t('chatbot.identityMessageObjet', { objet });
-  if ('telephone' === modalite)
-    message += ' ' + t('chatbot.identityMessageTelephoneNumero', { telephone });
-  return message;
-};
-
-const onSubmitIdentity = (submission: InterviewBookingSubmission) => {
-  sendMessage(buildBookingMessage(submission));
-};
-
-// Same reasoning as onSubmitIdentity -- a natural sentence the model's
-// tool-calling (planifier_entretien) reads exactly like free text, no
-// backend change needed. Carries the same fields as the identity card, see
-// MessageBubble.vue's asksForEmail.
-const onSubmitEmail = (submission: InterviewBookingSubmission) => {
-  sendMessage(buildBookingMessage(submission));
-};
-
-// A slot chip (MessageBubble.vue) is one more way to say a date in plain
-// words: the visitor-facing label plus the exact datetime Cal.eu offered, so
-// the model can pass that instant to planifier_entretien without redoing a
-// timezone conversion. Same no-backend-change reasoning as onSubmitIdentity.
-const onSelectSlot = (iso: string, label: string) => {
-  sendMessage(t('chatbot.slotChosenMessage', { label, iso }));
-};
-
-// Detected here (not in MessageBubble.vue) because the main input also
-// needs to disable itself while this card is the expected way to reply --
-// typing a free-text message *and* filling the card at the same time would
-// be two competing paths to answer the same question. Heuristic, not a
-// structured tool-call signal: identity isn't a separate tool call, it's
-// just attendee_name/attendee_email arguments the model gathers before
-// calling planifier_entretien, so there's nothing structured to key off at
-// the moment it's still just *asking*.
-const awaitingIdentity = computed(() => {
-  const last = messages.value[messages.value.length - 1];
-  if (!last || 'assistant' !== last.role || isLoading.value) return false;
-
-  const text = last.content.toLowerCase();
-  return (text.includes('prénom') || text.includes('prenom')) && text.includes('?');
-});
-
-// Same reasoning as awaitingIdentity -- the model asks for this right
-// before calling planifier_entretien (see the agent's system prompt), not
-// via a structured signal. Excludes awaitingIdentity's own match: the
-// model often asks for name and email in the same message (see
-// MessageBubble.vue's asksForEmail), and the identity card already covers
-// both fields, so showing both cards there would just duplicate it.
-const awaitingEmail = computed(() => {
-  if (awaitingIdentity.value) return false;
-
-  const last = messages.value[messages.value.length - 1];
-  if (!last || 'assistant' !== last.role || isLoading.value) return false;
-
-  const text = last.content.toLowerCase();
-  return (
-    (text.includes('email') || text.includes('e-mail') || text.includes('e‑mail')) &&
-    text.includes('?')
-  );
-});
 
 const showEmojiPicker = ref(false);
 

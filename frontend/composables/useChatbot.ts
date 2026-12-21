@@ -28,7 +28,7 @@ export const CV_URL =
 
 // Keeps the conversation alive across page reloads/navigation within the
 // same browser -- otherwise a visitor who refreshes mid-chat (or who already
-// gave their name/email while booking an interview) loses everything and
+// was partway through a long message) loses everything and
 // starts over.
 export const CONVERSATION_ID_STORAGE_KEY = 'chatbot:conversation_id';
 
@@ -143,25 +143,13 @@ export const useChatbot = ({ apiUrl = '/api/chat', onMessage }: UseChatbotProps 
   // before any `delta` frame arrives, so this is only ever meaningful during
   // the same window TypingIndicator is already shown (no assistant message
   // in the thread yet); cleared the moment a delta lands. Holds the raw
-  // internal tool name -- never rendered as-is (same "curated, not raw"
-  // reasoning as the interview-confirmed card in MessageBubble.vue), see
-  // toolCallLabel below for the known-name -> friendly-label mapping.
+  // internal tool name -- never rendered as-is, see toolCallLabel below.
   const activeToolCall = ref<string | null>(null);
 
-  // Only a few workflows exist today and each needs a French phrase that
-  // makes sense mid-sentence ("... en cours") -- an unrecognized name (a
-  // future workflow, or one whose exact string changes) falls back to a
-  // generic label rather than ever leaking the raw internal name.
-  const TOOL_CALL_LABEL_KEYS: Record<string, string> = {
-    planifier_entretien: 'chatbot.toolCallPlanifierEntretien',
-    lister_creneaux_disponibles: 'chatbot.toolCallListerCreneaux',
-  };
-
-  const toolCallLabel = computed(() => {
-    if (!activeToolCall.value) return null;
-
-    return t(TOOL_CALL_LABEL_KEYS[activeToolCall.value] ?? 'chatbot.toolCallGeneric');
-  });
+  // One generic label for any tool call: no workflow has a dedicated phrase.
+  const toolCallLabel = computed(() =>
+    activeToolCall.value ? t('chatbot.toolCallGeneric') : null,
+  );
 
   const checkLlmStatus = async () => {
     llmStatus.value = 'checking';
@@ -512,8 +500,7 @@ export const useChatbot = ({ apiUrl = '/api/chat', onMessage }: UseChatbotProps 
       // Never leave a blank assistant bubble. Current backends answer an empty
       // model reply with an `error` frame (code `empty_response`, handled
       // above); this covers one that still streams nothing (frontend and
-      // backend deploy separately). A reply that only ran a tool (a booking
-      // card, say) is not blank.
+      // backend deploy separately). A reply that only ran a tool is not blank.
       if (
         !(assistantPayload?.content || liveMessage?.content || '').trim() &&
         !assistantPayload?.metadata?.tool_calls?.length

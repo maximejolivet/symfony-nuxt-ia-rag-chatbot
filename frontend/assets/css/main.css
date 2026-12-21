@@ -215,7 +215,6 @@ html {
   --color-accent-ink: var(--accent-ink);
 
   --animate-pulse-ring: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  --animate-celebrate: celebrate 700ms ease-out;
   --animate-loading-bar: loading-bar 1.2s ease-in-out infinite;
 }
 
@@ -315,26 +314,6 @@ html {
   .link-dashed {
     text-decoration: underline dashed color-mix(in srgb, var(--gold) 70%, transparent);
     text-underline-offset: 4px;
-  }
-}
-
-/*
- * One-shot "pop + fading ring" played once when a booking confirmation card
- * is first inserted (see MessageBubble.vue) -- deliberately not a loop, just
- * a brief moment of positive feedback on the one spot in the widget where
- * something concrete just happened (a real Cal.eu booking).
- */
-@keyframes celebrate {
-  0% {
-    transform: scale(0.92);
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
-  }
-  60% {
-    transform: scale(1.02);
-  }
-  100% {
-    transform: scale(1);
-    box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 0%, transparent);
   }
 }
 

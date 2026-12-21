@@ -80,7 +80,7 @@ final readonly class ChatService
     /**
      * Best-effort ping the moment a visitor's first message lands -- lets
      * Maxime jump into a live conversation, not just learn about it after an
-     * interview gets booked (see the "planifier_entretien" workflow, which
+     * a workflow runs (see the workflow tools, which
      * sends its own separate confirmation). Never breaks the chat reply if
      * the mailer is down/misconfigured.
      */
