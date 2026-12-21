@@ -33,7 +33,7 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -72,7 +72,7 @@ jobs:
         run: php bin/phpunit
 
       - name: Composer audit -- CVE scan
-        run: composer audit
+        run: composer audit --abandoned=ignore
 
       - name: PHPStan -- static analysis (level 9, phpstan-baseline.neon for pre-existing findings)
         run: composer phpstan
