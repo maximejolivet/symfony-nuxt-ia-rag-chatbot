@@ -12,7 +12,7 @@
           <h1
             class="text-balance font-sans text-[clamp(2.5rem,4.4vw,3.875rem)] leading-[1.1] font-bold tracking-[-1.8px] text-foreground"
           >
-            {{ heading.slice(0, -1) }}<span class="text-accent">{{ heading.slice(-1) }}</span>
+            {{ heading.slice(0, -1) }}<span class="text-accent-ink">{{ heading.slice(-1) }}</span>
           </h1>
 
           <button

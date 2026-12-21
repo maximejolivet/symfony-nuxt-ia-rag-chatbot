@@ -51,6 +51,7 @@
     "newMessage": "Nouveau message",
     "soundMute": "Couper le son des notifications",
     "soundUnmute": "Activer le son des notifications",
+    "soundToggle": "Son des notifications",
     "dateToday": "Aujourd'hui",
     "dateYesterday": "Hier",
     "scrollToTop": "Remonter en haut",

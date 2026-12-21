@@ -43,6 +43,7 @@
         <p class="truncate text-[11px] text-muted-foreground">{{ domain }}</p>
       </div>
     </template>
+    <span class="sr-only">{{ $t('header.newTab') }}</span>
   </a>
 </template>
 

@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="rootRef"
     :data-theme="theme"
     :class="[className, variant === 'page' ? 'flex w-full flex-1 flex-col min-h-0' : '']"
   >
@@ -70,6 +71,7 @@
               type="button"
               @click="onClearMessages"
               :title="$t('chatbot.clearConversation')"
+              :aria-label="$t('chatbot.clearConversation')"
               class="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-accent-ink"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -85,7 +87,8 @@
               type="button"
               @click="toggleSoundMuted"
               :aria-pressed="soundMuted"
-              :title="soundMuted ? $t('chatbot.soundUnmute') : $t('chatbot.soundMute')"
+              :title="$t('chatbot.soundToggle')"
+              :aria-label="$t('chatbot.soundToggle')"
               class="hidden h-11 w-11 items-center justify-center sm:flex rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-accent-ink"
             >
               <svg
@@ -115,6 +118,7 @@
               type="button"
               @click="goFullscreen"
               :title="$t('chatbot.fullscreenEnter')"
+              :aria-label="$t('chatbot.fullscreenEnter')"
               class="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-accent-ink"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -131,6 +135,7 @@
               type="button"
               @click="$emit('close')"
               :title="$t('chatbot.close')"
+              :aria-label="$t('chatbot.close')"
               class="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-accent-ink"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -159,6 +164,7 @@
           <NuxtLink
             to="/"
             :title="$t('chatbot.backHome')"
+            :aria-label="$t('chatbot.backHome')"
             class="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-accent-ink"
           >
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -268,7 +274,8 @@
             type="button"
             @click="toggleSoundMuted"
             :aria-pressed="soundMuted"
-            :title="soundMuted ? $t('chatbot.soundUnmute') : $t('chatbot.soundMute')"
+            :title="$t('chatbot.soundToggle')"
+            :aria-label="$t('chatbot.soundToggle')"
             class="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-muted hover:text-accent-ink"
           >
             <svg
@@ -299,6 +306,7 @@
             type="button"
             @click="exportConversation"
             :title="$t('chatbot.exportConversation')"
+            :aria-label="$t('chatbot.exportConversation')"
             class="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-muted hover:text-accent-ink"
           >
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -314,6 +322,7 @@
             type="button"
             @click="onClearMessages"
             :title="$t('chatbot.clearConversation')"
+            :aria-label="$t('chatbot.clearConversation')"
             class="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-muted hover:text-accent-ink"
           >
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -357,6 +366,7 @@
           <NuxtLink
             to="/"
             :title="$t('chatbot.backHome')"
+            :aria-label="$t('chatbot.backHome')"
             class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-accent-ink"
           >
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -378,7 +388,7 @@
           />
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5">
-              <span class="truncate font-sans font-bold text-foreground">{{ title }}</span>
+              <h1 class="truncate font-sans font-bold text-foreground">{{ title }}</h1>
               <BetaBadge size="md" />
             </div>
             <p class="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
@@ -399,7 +409,9 @@
             type="button"
             @click="showMobileMenu = !showMobileMenu"
             :aria-expanded="showMobileMenu"
+            aria-controls="chatbot-mobile-menu"
             :title="$t('chatbot.moreActions')"
+            :aria-label="$t('chatbot.moreActions')"
             class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-accent-ink"
           >
             <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
@@ -419,6 +431,7 @@
           >
             <div
               v-if="showMobileMenu"
+              id="chatbot-mobile-menu"
               class="absolute top-full right-1.5 z-30 mt-1 w-60 overflow-hidden rounded-2xl border border-border bg-panel-2 p-1.5 shadow-xl"
             >
               <!-- Same two CTAs as the site header (SiteHeader.vue), which only
@@ -842,13 +855,13 @@
               ]"
             >
               <div class="mx-auto flex max-w-3xl items-center justify-between gap-3">
-                <p class="flex items-center gap-1.5 text-xs text-destructive">
+                <p class="flex items-center gap-1.5 text-xs text-destructive-ink">
                   <span class="shrink-0" aria-hidden="true">⚠️</span>
                   {{ error }}
                 </p>
                 <button
                   type="button"
-                  class="shrink-0 whitespace-nowrap rounded-full border border-destructive/40 px-4 py-2 min-h-11 font-mono text-xs font-medium text-destructive transition-colors hover:bg-destructive/10"
+                  class="shrink-0 whitespace-nowrap rounded-full border border-destructive/40 px-4 py-2 min-h-11 font-mono text-xs font-medium text-destructive-ink transition-colors hover:bg-destructive/10"
                   @click="retryLastMessage"
                 >
                   {{ $t('chatbot.retry') }}
@@ -884,6 +897,7 @@
                       v-model="emojiSearch"
                       type="text"
                       :placeholder="$t('chatbot.emojiSearchPlaceholder')"
+                      :aria-label="$t('chatbot.emojiSearchPlaceholder')"
                       class="w-full rounded-full border-0 bg-muted px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-accent-ink"
                       @keydown="onEmojiSearchKeydown"
                     />
@@ -908,7 +922,8 @@
                   </div>
                   <div
                     class="grid grid-cols-6 content-start gap-0.5 overflow-y-auto p-2"
-                    role="grid"
+                    role="group"
+                    :aria-label="$t('chatbot.insertEmoji')"
                     @keydown="onEmojiGridKeydown"
                   >
                     <p
@@ -953,11 +968,14 @@
               >
                 <div
                   v-if="showSlashMenu"
-                  role="listbox"
                   class="absolute bottom-full left-0 z-20 mb-2 w-72 overflow-hidden rounded-2xl border border-border bg-card shadow-xl"
                 >
-                  <ul class="max-h-56 overflow-y-auto p-1.5">
-                    <li v-for="(command, index) in filteredSlashCommands" :key="command.name">
+                  <ul role="listbox" class="max-h-56 overflow-y-auto p-1.5">
+                    <li
+                      v-for="(command, index) in filteredSlashCommands"
+                      :key="command.name"
+                      role="presentation"
+                    >
                       <button
                         type="button"
                         role="option"
@@ -985,6 +1003,7 @@
                     </li>
                     <li
                       v-if="filteredSlashCommands.length === 0"
+                      role="presentation"
                       class="px-3 py-4 text-center text-xs text-muted-foreground"
                     >
                       {{ $t('chatbot.slashEmpty') }}
@@ -1013,8 +1032,9 @@
                     @keydown="onInputKeydown"
                     rows="1"
                     :placeholder="placeholder"
-                    :disabled="isLoading"
-                    class="max-h-[120px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent px-1 py-3.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-0 disabled:cursor-not-allowed disabled:opacity-50"
+                    :aria-label="placeholder"
+                    :readonly="isLoading"
+                    class="max-h-[120px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent px-1 py-3.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-0 read-only:cursor-not-allowed read-only:opacity-50"
                   ></textarea>
                   <button
                     v-if="micSupported"
@@ -1092,8 +1112,9 @@
                   @keydown="onInputKeydown"
                   rows="1"
                   :placeholder="placeholder"
-                  :disabled="isLoading"
-                  class="max-h-[120px] min-h-11 min-w-0 flex-1 resize-none overflow-y-auto rounded-3xl border border-border bg-background px-4 py-2 text-base text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-accent-ink disabled:cursor-not-allowed disabled:opacity-50"
+                  :aria-label="placeholder"
+                  :readonly="isLoading"
+                  class="max-h-[120px] min-h-11 min-w-0 flex-1 resize-none overflow-y-auto rounded-3xl border border-border bg-background px-4 py-2 text-base text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-accent-ink read-only:cursor-not-allowed read-only:opacity-50"
                 ></textarea>
                 <button
                   type="submit"
@@ -1179,7 +1200,7 @@ const props = withDefaults(defineProps<ChatbotProps>(), {
 
 const { t } = useI18n();
 
-defineEmits<{ close: [] }>();
+const emit = defineEmits<{ close: [] }>();
 
 // Both "go fullscreen" entry points (header button below, slash command
 // further down) used a bare navigateTo('/chat') -- fine at top level, but
@@ -1703,8 +1724,11 @@ const isTypingTarget = (target: EventTarget | null): boolean => {
 // the way the old single-line <input> did natively). "/" jumps focus
 // straight to the message field from anywhere else on the page
 // (GitHub/Slack-style), unless the visitor is already typing somewhere.
+// Raccourci à une touche (WCAG 2.1.4) : actif seulement quand le focus est
+// dans le chatbot, pas sur toute la page.
+const rootRef = ref<HTMLElement | null>(null);
 const onKeydown = (e: KeyboardEvent) => {
-  if ('/' === e.key && !isTypingTarget(e.target)) {
+  if ('/' === e.key && !isTypingTarget(e.target) && rootRef.value?.contains(e.target as Node)) {
     e.preventDefault();
     focusInput();
     return;
@@ -1720,6 +1744,8 @@ const onKeydown = (e: KeyboardEvent) => {
     inputValue.value = '';
   } else if (isLoading.value) {
     cancelReply();
+  } else if (props.showClose) {
+    emit('close');
   }
 };
 
