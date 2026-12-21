@@ -339,7 +339,7 @@ describe('useChatbot: sendMessage happy path', () => {
     wrapper.unmount();
   });
 
-  it('keeps a reply with no text when a tool ran (e.g. the booking card)', async () => {
+  it('keeps a reply with no text when a tool ran', async () => {
     stubStreamFetch([
       sseFrame({
         type: 'ai_complete',
@@ -348,7 +348,7 @@ describe('useChatbot: sendMessage happy path', () => {
         created_at: '2026-08-22T10:00:00+00:00',
         metadata: {
           tool_calls: [
-            { tool: 'planifier_entretien', arguments: {}, status: 'completed', output: {} },
+            { tool: 'mon_outil', arguments: {}, status: 'completed', output: {} },
           ],
         },
       }),
@@ -379,15 +379,15 @@ describe('useChatbot: toolCallLabel', () => {
     registerEndpoint('/api/conversations', { method: 'POST', handler: () => ({ id: 42 }) });
   });
 
-  it('surfaces a friendly label for a known workflow tool, then clears it once content streams in', async () => {
+  it('surfaces a generic label while a tool runs, then clears it once content streams in', async () => {
     const { reachedGate, releaseGate } = stubGatedToolCallStream(
-      sseFrame({ type: 'tool_call', tool: 'lister_creneaux_disponibles' }),
+      sseFrame({ type: 'tool_call', tool: 'mon_outil' }),
       [
-        sseFrame({ type: 'delta', content: 'Voici les créneaux.' }),
+        sseFrame({ type: 'delta', content: 'Voici la réponse.' }),
         sseFrame({
           type: 'ai_complete',
           id: 9,
-          content: 'Voici les créneaux.',
+          content: 'Voici la réponse.',
           created_at: '2026-08-24T10:00:00+00:00',
           metadata: {},
         }),
@@ -396,10 +396,10 @@ describe('useChatbot: toolCallLabel', () => {
     );
 
     const [chatbot, wrapper] = await withSetup(() => useChatbot());
-    const sendPromise = chatbot.sendMessage('Quels créneaux sont disponibles ?');
+    const sendPromise = chatbot.sendMessage('Une question');
     await reachedGate;
 
-    expect(chatbot.toolCallLabel.value).toMatch(/disponibilit/i);
+    expect(chatbot.toolCallLabel.value).toMatch(/traitement/i);
 
     releaseGate();
     await sendPromise;
