@@ -34,10 +34,11 @@
   --color-input: var(--line);
   --color-ring: var(--accent);
 
-  --color-destructive: #c65b4f;
+  --color-destructive: #a8473d;
 
-  --font-sans: 'Space Grotesk', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'Karla', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.4;
@@ -79,7 +80,7 @@
   --mint: #4fb39c;
   --highlight: #e08a5c;
   --sub: rgba(29, 53, 64, 0.7);
-  --subtle: rgba(29, 53, 64, 0.58);
+  --subtle: rgba(29, 53, 64, 0.72);
   --line: rgba(29, 53, 64, 0.16);
   --card: #fbfcfa;
   --panel: #24414f;
@@ -103,7 +104,7 @@
   --accent: #4fb39c;
   --highlight: #e08a5c;
   --sub: rgba(243, 244, 240, 0.62);
-  --subtle: rgba(243, 244, 240, 0.5);
+  --subtle: rgba(243, 244, 240, 0.66);
   --line: rgba(243, 244, 240, 0.16);
   --card: #1e3945;
   --panel: #10202a;
@@ -194,6 +195,17 @@ html {
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+  h1,
+  h2 {
+    letter-spacing: -0.02em;
   }
 }
 
