@@ -242,9 +242,12 @@ jobs:
       - name: Smoke test -- confirm the API is up and enforcing auth
         if: ${{ !inputs.dry_run }}
         run: |
+          # curl exits 0 on any HTTP status, so retry on the status itself:
+          # a 503 right after the cache clear is transient, not a broken deploy.
           for i in 1 2 3; do
-            STATUS=$(curl -sk -o /dev/null -w '%{http_code}' "https://chatbot.jolivetmaxime.fr/api/ai_agents") && break
-            echo "Attempt $i failed, retrying in 5s..."
+            STATUS=$(curl -sk -o /dev/null -w '%{http_code}' "https://chatbot.jolivetmaxime.fr/api/ai_agents")
+            if [ "$STATUS" = "401" ] || [ "$STATUS" = "200" ]; then break; fi
+            echo "Attempt $i got HTTP $STATUS, retrying in 5s..."
             sleep 5
           done
           echo "HTTP status: $STATUS"
