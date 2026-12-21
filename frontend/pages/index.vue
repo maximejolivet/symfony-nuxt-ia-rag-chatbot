@@ -55,6 +55,14 @@
       </div>
     </section>
 
+    <footer class="px-6 pb-6 text-sm text-muted-foreground sm:px-10">
+      <a
+        href="https://www.maxime.bzh/fr/mentions-legales"
+        class="underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >{{ $t('footer.legal') }}</a
+      >
+    </footer>
+
     <StickyChatBubble />
   </main>
 </template>
