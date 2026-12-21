@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 // Resolves the same stored/system preference Chatbot.vue's own header
 // toggle uses (composables/useColorScheme.ts), applied here -- alongside
@@ -26,6 +26,7 @@ const { scheme } = useColorScheme(undefined, useHostScheme());
 const theme = computed(() => (scheme.value === 'dark' ? 'night' : undefined));
 
 useHead({
+  htmlAttrs: { lang: locale },
   title: t('meta.title'),
   meta: [
     { name: 'description', content: t('meta.description') },

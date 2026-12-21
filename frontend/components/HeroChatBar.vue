@@ -17,10 +17,7 @@
     <div
       class="flex flex-1 flex-col gap-6 p-5 font-mono text-sm sm:p-7 sm:text-[15px] lg:justify-between lg:gap-8"
     >
-      <form
-        class="order-1 flex items-center gap-3 border-b border-border pb-5 lg:order-2 lg:border-b-0 lg:border-t lg:pb-0 lg:pt-5"
-        @submit="onSubmit"
-      >
+      <form class="flex items-center gap-3 border-b border-border pb-5" @submit="onSubmit">
         <div
           class="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 focus-within:ring-2 focus-within:ring-accent-ink"
         >
@@ -52,7 +49,7 @@
         </button>
       </form>
 
-      <div class="order-2 lg:order-1">
+      <div>
         <p class="text-muted-foreground">{{ $t('heroChatBar.hint') }}</p>
         <ul v-if="suggestedQuestions.length" class="mt-3 space-y-1">
           <li v-for="(suggestion, i) in suggestedQuestions" :key="suggestion" class="flex gap-4">

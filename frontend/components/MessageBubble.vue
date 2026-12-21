@@ -53,8 +53,9 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
           </svg>
         </button>
+        <span class="sr-only" role="status">{{ copied ? $t('messageBubble.copied') : '' }}</span>
         <button v-if="!isUser && !isTyping" type="button" :aria-pressed="message.feedback === 'positive'"
-          :title="$t('messageBubble.feedbackPositive')" :class="[
+          :title="$t('messageBubble.feedbackPositive')" :aria-label="$t('messageBubble.feedbackPositive')" :class="[
             'flex h-9 w-9 items-center justify-center rounded-full sm:h-6 sm:w-6 text-xs leading-none opacity-70 transition-all hover:opacity-100 sm:opacity-0 sm:group-hover:opacity-70 sm:group-focus-within:opacity-70',
             message.feedback === 'positive' ? 'bg-accent/10 opacity-100 sm:opacity-100' : '',
           ]" @click="
@@ -63,7 +64,7 @@
           👍
         </button>
         <button v-if="!isUser && !isTyping" type="button" :aria-pressed="message.feedback === 'negative'"
-          :title="$t('messageBubble.feedbackNegative')" :class="[
+          :title="$t('messageBubble.feedbackNegative')" :aria-label="$t('messageBubble.feedbackNegative')" :class="[
             'flex h-9 w-9 items-center justify-center rounded-full sm:h-6 sm:w-6 text-xs leading-none opacity-70 transition-all hover:opacity-100 sm:opacity-0 sm:group-hover:opacity-70 sm:group-focus-within:opacity-70',
             message.feedback === 'negative' ? 'bg-destructive/10 opacity-100 sm:opacity-100' : '',
           ]" @click="
