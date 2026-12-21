@@ -107,7 +107,9 @@ final class DocumentProcessorService
     private function cleanText(string $text): string
     {
         $text = preg_replace('/(*UTF8)(*UCP)\s+/u', ' ', $text) ?? $text;
-        $text = preg_replace('/(*UTF8)(*UCP)[^\w\s.,!?;:\-()]/u', '', $text) ?? $text;
+        // Only drop control/format/unassigned characters: a whitelist here also
+        // removed @, ' and / from the indexed text (e.g. an e-mail lost its @).
+        $text = preg_replace('/(*UTF8)\p{C}/u', '', $text) ?? $text;
 
         return trim($text);
     }

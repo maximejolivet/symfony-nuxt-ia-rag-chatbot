@@ -71,6 +71,15 @@ final class DocumentProcessorServiceTest extends TestCase
         self::assertSame('Hello world. Second sentence.', $chunks[0]['content']);
     }
 
+    public function testKeepsEmailAddressesApostrophesAndSymbolsIntact(): void
+    {
+        $document = $this->document(DocumentFileType::Txt, "E-mail : maximejolivet.pro@gmail.com, l'écoute & 50% / 1+1 #ok");
+
+        $chunks = new DocumentProcessorService()->processDocument($document, null);
+
+        self::assertSame("E-mail : maximejolivet.pro@gmail.com, l'écoute & 50% / 1+1 #ok", $chunks[0]['content']);
+    }
+
     public function testExtractsHtmlFileStrippingTags(): void
     {
         $path = $this->tempFile('.html', '<html><body><p>Hello <b>world</b>.</p></body></html>');
