@@ -45,6 +45,9 @@
     >
       <Chatbot
         v-if="isOpen"
+        id="sticky-chatbot-panel"
+        role="dialog"
+        :aria-label="$t('chatbot.defaultTitle')"
         variant="widget"
         :title="$t('chatbot.defaultTitle')"
         api-url="/api"
@@ -73,6 +76,7 @@
         type="button"
         :aria-label="isOpen ? $t('stickyBubble.close') : $t('stickyBubble.start')"
         :aria-expanded="isOpen"
+        aria-controls="sticky-chatbot-panel"
         class="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl shadow-foreground/20 transition-transform hover:scale-105 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2"
         @click="onBubbleClick"
       >

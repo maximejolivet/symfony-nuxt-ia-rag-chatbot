@@ -98,6 +98,7 @@
 }
 
 :root[data-theme='night'] {
+  --destructive-ink: #f29a8f;
   --bg: #152833;
   --ink: #f3f4f0;
   --accent: #4fb39c;
@@ -213,6 +214,8 @@ html {
    * light theme and the plain mint in night, where it clears 6:1.
    */
   --color-accent-ink: var(--accent-ink);
+  /* Texte d'erreur : le rouge de marque (#c65b4f) reste sous 4,5:1 en petit texte. */
+  --color-destructive-ink: var(--destructive-ink);
 
   --animate-pulse-ring: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-loading-bar: loading-bar 1.2s ease-in-out infinite;
@@ -220,6 +223,7 @@ html {
 
 :root {
   --accent-ink: #277a68;
+  --destructive-ink: #9b3a30;
 }
 
 /*
@@ -231,6 +235,7 @@ html {
  * Keep this block in sync with `:root[data-theme='night']` above.
  */
 [data-theme='night'] {
+  --destructive-ink: #f29a8f;
   --bg: #152833;
   --ink: #f3f4f0;
   --accent: #4fb39c;
