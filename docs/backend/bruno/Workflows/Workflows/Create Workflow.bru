@@ -1,0 +1,46 @@
+meta {
+  name: Create Workflow
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/api/workflows
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{admin_username}}
+  password: {{admin_password}}
+}
+
+headers {
+  Content-Type: application/ld+json
+}
+
+body:json {
+  {
+    "name": "exemple_outil",
+    "description": "Exemple de workflow exposé à l'agent comme outil.",
+    "triggerType": "agent_tool",
+    "status": "draft",
+    "isActive": false,
+    "parametersSchema": {
+      "type": "object",
+      "properties": {
+        "message": {"type": "string", "description": "Texte à traiter"}
+      },
+      "required": ["message"]
+    }
+  }
+}
+
+docs {
+  triggerType: manual | api | agent_tool. When agent_tool, parametersSchema
+  (JSON Schema) is what gets exposed to the LLM as this tool's definition --
+  attach the workflow to an AiAgent (admin form) for the model to be able to
+  call it during a conversation.
+
+  Create in "draft" and set "active" only once the steps are configured.
+}
