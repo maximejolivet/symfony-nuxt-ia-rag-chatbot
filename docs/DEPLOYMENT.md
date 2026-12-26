@@ -155,7 +155,7 @@ gh secret list
 
 ### Purge planifiée des conversations
 
-La rétention des conversations (`CONVERSATION_RETENTION_DAYS`, 90 jours par défaut) n'est **pas** appliquée automatiquement : ni `deploy-backend.yml` ni le serveur ne planifient de tâche. Il faut programmer à la main une tâche cron cPanel (Tâches Cron) qui lance la commande en `--force` (sans quoi elle refuse de supprimer en non-interactif) :
+La rétention des conversations (`CONVERSATION_RETENTION_DAYS`, 365 jours par défaut) n'est **pas** appliquée automatiquement : ni `deploy-backend.yml` ni le serveur ne planifient de tâche. Il faut programmer à la main une tâche cron cPanel (Tâches Cron) qui lance la commande en `--force` (sans quoi elle refuse de supprimer en non-interactif) :
 
 ```bash
 php bin/console app:conversations:purge --force --env=prod
