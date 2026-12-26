@@ -246,7 +246,7 @@ docker exec chatbot-symfony php bin/console app:conversations:purge --days=30   
 docker exec chatbot-symfony php bin/console app:conversations:purge --force     # sans confirmation (cron)
 ```
 
-Sans `--days`, la durée vient de `CONVERSATION_RETENTION_DAYS` (`90` dans `.env.example`). En non-interactif (cron), la commande refuse de supprimer sans `--force`. Côté backoffice, la liste `/admin/conversations` offre une purge manuelle de la sélection (voir [`docs/backend/ADMIN.md`](../docs/backend/ADMIN.md)). Le déclenchement périodique en production n'est pas automatisé par le pipeline : voir [`docs/DEPLOYMENT.md`](../docs/DEPLOYMENT.md).
+Sans `--days`, la durée vient de `CONVERSATION_RETENTION_DAYS` (`365` dans `.env.example`, soit un an). En non-interactif (cron), la commande refuse de supprimer sans `--force`. Côté backoffice, la liste `/admin/conversations` offre une purge manuelle de la sélection (voir [`docs/backend/ADMIN.md`](../docs/backend/ADMIN.md)). Le déclenchement périodique en production n'est pas automatisé par le pipeline : voir [`docs/DEPLOYMENT.md`](../docs/DEPLOYMENT.md).
 
 ## Cache applicatif (Redis)
 
